@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رجال الغيب — باب مور كمبلا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold:    #D4AF37;
+    --gold2:   #FFD700;
+    --gold-dim: #8a6e1a;
+    --gold-dark: #3a2c08;
+    --bg:      #080700;
+    --bg2:     #100e01;
+    --bg3:     #181408;
+    --text:    #D4AF37;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Amiri', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 40px;
+    overflow-x: hidden;
+  }
+
+  /* ── Background grain ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* ── Title ── */
+  .title-wrap {
+    text-align: center;
+    margin-bottom: 22px;
+    position: relative; z-index: 1;
+    animation: fadeDown 0.8s ease both;
+  }
+  .title-main {
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-shadow: 0 0 40px #D4AF3750, 0 0 80px #D4AF3520;
+  }
+  .title-sub {
+    font-size: 0.9rem;
+    color: var(--gold-dim);
+    margin-top: 5px;
+    letter-spacing: 1px;
+  }
+  .title-hr {
+    width: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 10px auto 0;
+  }
+
+  /* ── Search ── */
+  .search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 18px;
+    position: relative; z-index: 1;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+  .search-input {
+    background: var(--bg2);
+    border: 1px solid var(--gold-dark);
+    color: var(--gold);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-family: 'Amiri', serif;
+    width: 135px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); }
+  .search-input::placeholder { color: var(--gold-dark); }
+  .btn {
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.88; transform: scale(1.03); }
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-dim);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: 'Amiri', serif;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-clear:hover { opacity: 0.7; }
+
+  /* ── Warning ── */
+  .warn {
+    color: #b86020;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+    animation: fadeDown 0.3s ease both;
+  }
+
+  /* ── Compass wrapper ── */
+  .compass-wrap {
+    position: relative; z-index: 1;
+    animation: fadeIn 1s 0.2s ease both;
+  }
+  #compass {
+    display: block;
+    max-width: 100%;
+    width: min(480px, 95vw);
+    height: auto;
+    cursor: default;
+  }
+
+  /* ── SVG direction groups ── */
+  .dir-group { cursor: pointer; }
+  .dir-group:hover .spoke { stroke: var(--gold2); }
+  .dir-group:hover .dir-label { fill: var(--gold2); }
+
+  /* ── Info panel ── */
+  .info-panel {
+    background: var(--bg2);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 20px 30px;
+    margin-top: 16px;
+    text-align: center;
+    width: min(420px, 94vw);
+    position: relative; z-index: 1;
+    box-shadow: 0 0 40px #D4AF3718;
+    animation: fadeUp 0.35s ease both;
+  }
+  .info-dir-name {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .info-dir-fr {
+    font-size: 0.8rem;
+    color: var(--gold-dim);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .info-label {
+    font-size: 0.85rem;
+    color: #9a7a28;
+    margin-bottom: 12px;
+  }
+  .days-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .day-circle {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--gold-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+    color: var(--gold);
+    transition: all 0.25s;
+  }
+  .day-circle.active {
+    background: var(--gold);
+    border-color: var(--gold2);
+    color: var(--bg);
+    font-weight: 700;
+    box-shadow: 0 0 16px var(--gold);
+    transform: scale(1.1);
+  }
+
+  /* ── Hint ── */
+  .hint {
+    margin-top: 14px;
+    color: #2e2508;
+    font-size: 0.88rem;
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+
+  /* ── Instruction ── */
+  .instruction {
+    margin-top: 22px;
+    width: min(420px, 94vw);
+    background: #0c0a01;
+    border: 1px solid #231c05;
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 2.1;
+    color: #7a6015;
+    position: relative; z-index: 1;
+    animation: fadeUp 1s 0.4s ease both;
+  }
+  .instruction-title {
+    color: var(--gold);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .instruction-call {
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin: 12px 0;
+    text-shadow: 0 0 18px #D4AF3770;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 24px;
+    color: #201a04;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity:0; }
+    to   { opacity:1; }
+  }
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 0.12; }
+    50%       { opacity: 0.28; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Title -->
+<div class="title-wrap">
+  <div class="title-main">رجـال الغيب</div>
+  <div class="title-sub">بوصلة أيام الشهر العربي</div>
+  <div class="title-hr"></div>
+</div>
+
+<!-- Search -->
+<div class="search-row">
+  <input class="search-input" type="number" id="dayInput" min="1" max="30"
+    placeholder="اليوم ١ – ٣٠" inputmode="numeric" />
+  <button class="btn" onclick="searchDay()">بحث</button>
+  <button class="btn-clear" id="clearBtn" onclick="clearAll()" style="display:none">مسح</button>
+</div>
+
+<div class="warn" id="warnMsg" style="display:none">
+  ⚠ هذا اليوم غير محدد في النظام — تحقق من المصدر
+</div>
+
+<!-- Compass -->
+<div class="compass-wrap">
+<svg id="compass" viewBox="30 30 440 440" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#181408"/>
+      <stop offset="100%" stop-color="#080700"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <circle cx="250" cy="250" r="215" fill="url(#bgGrad)" stroke="#2a2005" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="205" fill="none" stroke="#1a1605" stroke-width="0.8"/>
+
+  <!-- Decorative ring ticks -->
+  <g stroke="#3a2c08" stroke-width="1">
+    <line x1="250" y1="45"  x2="250" y2="58"/>
+    <line x1="250" y1="442" x2="250" y2="455"/>
+    <line x1="45"  y1="250" x2="58"  y2="250"/>
+    <line x1="442" y1="250" x2="455" y2="250"/>
+    <line x1="104" y1="104" x2="113" y2="113"/>
+    <line x1="387" y1="104" x2="378" y2="113"/>
+    <line x1="104" y1="396" x2="113" y2="387"/>
+    <line x1="387" y1="396" x2="378" y2="387"/>
+  </g>
+
+  <!-- Direction groups (8 spokes) -->
+  <!-- N --> 
+  <g class="dir-group" data-id="N" onclick="selectDir('N')">
+    <line class="spoke" x1="250" y1="250" x2="250" y2="68" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="250" cy="68" r="4" fill="#6a5010"/>
+    <circle cx="250" cy="130" r="55" fill="transparent"/>
+    <text class="dir-label" x="250" y="52" text-anchor="middle" dominant-baseline="middle"
+      font-size="15" fill="#c4a030" font-family="'Amiri',serif">شمال</text>
+  </g>
+
+  <!-- NE -->
+  <g class="dir-group" data-id="NE" onclick="selectDir('NE')">
+    <line class="spoke" x1="250" y1="250" x2="402" y2="98" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="402" cy="98" r="4" fill="#6a5010"/>
+    <circle cx="350" cy="148" r="55" fill="transparent"/>
+    <text class="dir-label" x="416" y="88" text-anchor="middle" dominant-baseline="middle"
+      font-size="13" fill="#c4a030" font-family="'Amiri',serif">شمال شرق</text>
+  </g>
+
+  <!-- E -->
+  <g class="dir-group" data-id="E" onclick="selectDir('E')">
+    <line class="spoke" x1="250" y1="250" x2="432" y2="250" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="432" cy="250" r="4" fill="#6a5010"/>
+    <circle cx="370" cy="250" r="55" fill="transparent"/>
+    <text class="dir-label" x="452" y="250" text-anchor="middle" dominant-baseline="middle"
+      font-size="15" fill="#c4a030" font-family="'Amiri',serif">شرق</text>
+  </g>
+
+  <!-- SE -->
+  <g class="dir-group" data-id="SE" onclick="selectDir('SE')">
+    <line class="spoke" x1="250" y1="250" x2="402" y2="402" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="402" cy="402" r="4" fill="#6a5010"/>
+    <circle cx="350" cy="352" r="55" fill="transparent"/>
+    <text class="dir-label" x="416" y="416" text-anchor="middle" dominant-baseline="middle"
+      font-size="13" fill="#c4a030" font-family="'Amiri',serif">جنوب شرق</text>
+  </g>
+
+  <!-- S -->
+  <g class="dir-group" data-id="S" onclick="selectDir('S')">
+    <line class="spoke" x1="250" y1="250" x2="250" y2="432" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="250" cy="432" r="4" fill="#6a5010"/>
+    <circle cx="250" cy="370" r="55" fill="transparent"/>
+    <text class="dir-label" x="250" y="450" text-anchor="middle" dominant-baseline="middle"
+      font-size="15" fill="#c4a030" font-family="'Amiri',serif">جنوب</text>
+  </g>
+
+  <!-- SW -->
+  <g class="dir-group" data-id="SW" onclick="selectDir('SW')">
+    <line class="spoke" x1="250" y1="250" x2="98" y2="402" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="98" cy="402" r="4" fill="#6a5010"/>
+    <circle cx="150" cy="352" r="55" fill="transparent"/>
+    <text class="dir-label" x="82" y="416" text-anchor="middle" dominant-baseline="middle"
+      font-size="13" fill="#c4a030" font-family="'Amiri',serif">جنوب غرب</text>
+  </g>
+
+  <!-- W -->
+  <g class="dir-group" data-id="W" onclick="selectDir('W')">
+    <line class="spoke" x1="250" y1="250" x2="68" y2="250" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="68" cy="250" r="4" fill="#6a5010"/>
+    <circle cx="130" cy="250" r="55" fill="transparent"/>
+    <text class="dir-label" x="46" y="250" text-anchor="middle" dominant-baseline="middle"
+      font-size="15" fill="#c4a030" font-family="'Amiri',serif">غرب</text>
+  </g>
+
+  <!-- NW -->
+  <g class="dir-group" data-id="NW" onclick="selectDir('NW')">
+    <line class="spoke" x1="250" y1="250" x2="98" y2="98" stroke="#4a3810" stroke-width="1.8" stroke-linecap="round"/>
+    <circle class="tip" cx="98" cy="98" r="4" fill="#6a5010"/>
+    <circle cx="150" cy="148" r="55" fill="transparent"/>
+    <text class="dir-label" x="82" y="88" text-anchor="middle" dominant-baseline="middle"
+      font-size="13" fill="#c4a030" font-family="'Amiri',serif">شمال غرب</text>
+  </g>
+
+  <!-- Glow overlay (hidden by default, shown for active dir) -->
+  <line id="activeSpoke" x1="250" y1="250" x2="250" y2="250"
+    stroke="#D4AF3740" stroke-width="20" stroke-linecap="round"
+    style="display:none" filter="url(#softglow)"/>
+  <line id="activeSpoke2" x1="250" y1="250" x2="250" y2="250"
+    stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"
+    style="display:none" filter="url(#glow)"/>
+  <circle id="activeTip" cx="0" cy="0" r="7" fill="#FFD700"
+    style="display:none" filter="url(#glow)"/>
+
+  <!-- Center -->
+  <circle cx="250" cy="250" r="36" fill="#0f0c01" stroke="#D4AF37" stroke-width="1.5"/>
+  <circle cx="250" cy="250" r="10" fill="#D4AF37"/>
+  <text x="250" y="274" text-anchor="middle" font-size="11"
+    fill="#9a7a28" font-family="'Amiri',serif">الأرض</text>
+</svg>
+</div>
+
+<!-- Info panel -->
+<div class="info-panel" id="infoPanel" style="display:none">
+  <div class="info-dir-name" id="infoName"></div>
+  <div class="info-dir-fr"   id="infoFr"></div>
+  <div class="info-label">أيام وجود رجال الغيب في هذه الجهة</div>
+  <div class="days-row"      id="daysRow"></div>
+</div>
+
+<div class="hint" id="hint">← انقر على جهة لمعرفة أيامها</div>
+
+<!-- Instruction -->
+<div class="instruction">
+  <div class="instruction-title">✦ طريقة العمل</div>
+  صلِّ ركعتين لله، ثم خطِّ ثلاث خطوات إلى جهة رجال الغيب في سكينة،<br>
+  واقرأ الفاتحة ونادِ:
+  <div class="instruction-call">يا رجال الغيب</div>
+  إذا كنت في خصومة أو قتال أو حاجة
+</div>
+
+<div class="footer">PAPE MOR GOUMBALA &mdash; باب مور كمبلا</div>
+
+<script>
+const DIRS = {
+  N:  { ar: 'شمال',      fr: 'NORD',       days: [3,15,23,30],  ex: 250, ey: 68  },
+  NE: { ar: 'شمال شرق', fr: 'NORD-EST',   days: [21,28],       ex: 402, ey: 98  },
+  E:  { ar: 'شرق',       fr: 'EST',        days: [7,14,22,29],  ex: 432, ey: 250 },
+  SE: { ar: 'جنوب شرق', fr: 'SUD-EST',    days: [1,9,16,24],   ex: 402, ey: 402 },
+  S:  { ar: 'جنوب',      fr: 'SUD',        days: [8,11,18,26],  ex: 250, ey: 432 },
+  SW: { ar: 'جنوب غرب', fr: 'SUD-OUEST',  days: [10,17,25],    ex: 98,  ey: 402 },
+  W:  { ar: 'غرب',       fr: 'OUEST',      days: [12,19,27],    ex: 68,  ey: 250 },
+  NW: { ar: 'شمال غرب', fr: 'NORD-OUEST', days: [5,13,20],     ex: 98,  ey: 98  },
+};
+
+const DAY_MAP = {};
+Object.entries(DIRS).forEach(([id, d]) => d.days.forEach(day => DAY_MAP[day] = id));
+
+const toEA = n => n.toString().replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+
+let currentSel = null;
+let searchedDay = null;
+
+function selectDir(id) {
+  if (currentSel === id) { clearAll(); return; }
+  currentSel = id;
+  renderActive();
+}
+
+function searchDay() {
+  const val = parseInt(document.getElementById('dayInput').value);
+  document.getElementById('warnMsg').style.display = 'none';
+  if (val >= 1 && val <= 30) {
+    const found = DAY_MAP[val];
+    searchedDay = val;
+    if (found) {
+      currentSel = found;
+      renderActive();
+    } else {
+      currentSel = null;
+      searchedDay = null;
+      document.getElementById('warnMsg').style.display = 'block';
+      document.getElementById('clearBtn').style.display = 'inline-block';
+      hidePanel();
+    }
+  }
+}
+
+function clearAll() {
+  currentSel = null;
+  searchedDay = null;
+  document.getElementById('dayInput').value = '';
+  document.getElementById('warnMsg').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('hint').style.display = 'block';
+  hidePanel();
+  resetSpokes();
+}
+
+function hidePanel() {
+  document.getElementById('infoPanel').style.display = 'none';
+  document.getElementById('activeSpoke').style.display = 'none';
+  document.getElementById('activeSpoke2').style.display = 'none';
+  document.getElementById('activeTip').style.display = 'none';
+}
+
+function resetSpokes() {
+  document.querySelectorAll('.spoke').forEach(s => {
+    s.setAttribute('stroke', '#4a3810');
+    s.setAttribute('stroke-width', '1.8');
+  });
+  document.querySelectorAll('.tip').forEach(t => t.setAttribute('fill', '#6a5010'));
+  document.querySelectorAll('.dir-label').forEach(l => {
+    l.setAttribute('fill', '#c4a030');
+    l.setAttribute('font-size', l.getAttribute('data-base') || '14');
+  });
+}
+
+function renderActive() {
+  if (!currentSel) return;
+  const d = DIRS[currentSel];
+
+  // Reset all
+  resetSpokes();
+
+  // Highlight active spoke group
+  const group = document.querySelector(`[data-id="${currentSel}"]`);
+  if (group) {
+    group.querySelector('.spoke').setAttribute('stroke', '#D4AF37');
+    group.querySelector('.spoke').setAttribute('stroke-width', '2.5');
+    group.querySelector('.tip').setAttribute('fill', '#FFD700');
+    group.querySelector('.dir-label').setAttribute('fill', '#FFD700');
+    group.querySelector('.dir-label').setAttribute('font-size', '16');
+  }
+
+  // Glow overlay
+  const gs = document.getElementById('activeSpoke');
+  const gs2 = document.getElementById('activeSpoke2');
+  const gt  = document.getElementById('activeTip');
+  gs.setAttribute('x2', d.ex); gs.setAttribute('y2', d.ey); gs.style.display = 'block';
+  gs2.setAttribute('x2', d.ex); gs2.setAttribute('y2', d.ey); gs2.style.display = 'block';
+  gt.setAttribute('cx', d.ex); gt.setAttribute('cy', d.ey); gt.style.display = 'block';
+
+  // Info panel
+  document.getElementById('infoName').textContent = d.ar;
+  document.getElementById('infoFr').textContent   = d.fr;
+  const row = document.getElementById('daysRow');
+  row.innerHTML = '';
+  d.days.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'day-circle' + (n === searchedDay ? ' active' : '');
+    el.textContent = toEA(n);
+    row.appendChild(el);
+  });
+
+  document.getElementById('infoPanel').style.display = 'block';
+  document.getElementById('hint').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'inline-block';
+}
+
+// Enter key
+document.getElementById('dayInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchDay();
+});
+</script>
+</body>
+</html>

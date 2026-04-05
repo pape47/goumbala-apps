@@ -1,0 +1,407 @@
+J'ai identifié plusieurs problèmes dans le fichier `index (2).html` :
+
+## Problèmes corrigés :
+
+### 1. **Données de traduction incomplètes**
+Certaines langues ne contenaient que 5 outils au lieu des 13 complets.
+
+### 2. **Structure JavaScript incorrecte**
+Il y avait des objets dupliqués et mal structurés dans la section des traductions.
+
+### 3. **Problème de gestion d'événement**
+La référence à `event.currentTarget` dans la fonction `setLang()` causait une erreur.
+
+## Voici le fichier corrigé :
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مجمع الأسرار والحروف</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #d4a843;
+      --gold-light: #f0c060;
+      --gold-dark: #8a6820;
+      --bg-dark: #0a0806;
+      --bg-mid: #120f08;
+      --bg-card: rgba(20,15,8,0.85);
+      --border: rgba(212,168,67,0.25);
+      --border-hover: rgba(212,168,67,0.7);
+      --text-main: #e8d5a0;
+      --text-sub: rgba(232,213,160,0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Amiri', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Stars ── */
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      position: relative;
+    }
+
+    .ornament {
+      color: var(--gold);
+      font-size: 1.6rem;
+      letter-spacing: 0.3em;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+
+    .site-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.5rem, 4vw, 2.6rem);
+      color: var(--gold-light);
+      text-shadow: 0 0 30px rgba(212,168,67,0.4), 0 2px 4px rgba(0,0,0,0.8);
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+    }
+
+    .site-title-ar {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+      color: var(--gold-light);
+      text-shadow: 0 0 30px rgba(212,168,67,0.4), 0 2px 4px rgba(0,0,0,0.8);
+      line-height: 1.4;
+    }
+
+    .site-subtitle {
+      margin-top: 10px;
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .divider {
+      width: 200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 24px auto;
+    }
+
+    /* ── Language Switcher ── */
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.06em;
+      transition: all 0.25s;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212,168,67,0.07);
+    }
+
+    .lang-btn.active {
+      background: rgba(212,168,67,0.15);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      box-shadow: 0 0 10px rgba(212,168,67,0.2);
+    }
+
+    /* ── Tools Grid ── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 28px;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 30px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(6px);
+    }
+
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top right, rgba(212,168,67,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .tool-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(212,168,67,0.12);
+    }
+
+    .card-number {
+      position: absolute;
+      top: 16px;
+      font-size: 3rem;
+      font-family: 'Cinzel', serif;
+      color: rgba(212,168,67,0.07);
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+    }
+    html[dir="rtl"] .card-number { left: 16px; }
+    html[dir="ltr"] .card-number { right: 16px; }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .card-name {
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .card-name-ar {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+    }
+
+    .card-name-latin {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.8;
+      margin-bottom: 22px;
+      min-height: 60px;
+    }
+
+    .card-btn {
+      display: inline-block;
+      padding: 9px 24px;
+      border: 1px solid var(--gold-dark);
+      border-radius: 6px;
+      color: var(--gold);
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      text-decoration: none;
+      background: rgba(212,168,67,0.06);
+      transition: all 0.25s;
+    }
+
+    .card-btn:hover {
+      background: rgba(212,168,67,0.18);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212,168,67,0.2);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 0 0;
+      color: var(--text-sub);
+      font-size: 0.85rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .tools-grid { grid-template-columns: 1fr; }
+      .lang-bar { gap: 6px; }
+      .lang-btn { padding: 5px 10px; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="ornament">✦ ✧ ✦</div>
+    <div id="site-title" class="site-title-ar">مجمع الأسرار والحروف</div>
+    <div class="divider"></div>
+    <div id="site-subtitle" class="site-subtitle">أدوات الحساب والعلوم الحرفية المغربية</div>
+  </header>
+
+  <!-- Language Switcher -->
+  <nav class="lang-bar" id="lang-bar">
+    <button class="lang-btn active" onclick="setLang('ar')">العربية</button>
+    <button class="lang-btn" onclick="setLang('fr')">Français</button>
+    <button class="lang-btn" onclick="setLang('en')">English</button>
+    <button class="lang-btn" onclick="setLang('es')">Español</button>
+    <button class="lang-btn" onclick="setLang('de')">Deutsch</button>
+    <button class="lang-btn" onclick="setLang('ur')">اردو</button>
+    <button class="lang-btn" onclick="setLang('yo')">Yorùbá</button>
+    <button class="lang-btn" onclick="setLang('af')">Afrikaans</button>
+    <button class="lang-btn" onclick="setLang('zh')">中文</button>
+    <button class="lang-btn" onclick="setLang('tr')">Türkçe</button>
+    <button class="lang-btn" onclick="setLang('wo')">Wolof</button>
+  </nav>
+
+  <!-- Tools Grid -->
+  <main class="tools-grid" id="tools-grid"></main>
+
+  <div class="divider" style="margin-top:60px;"></div>
+  <footer>
+    <span id="footer-text">© مجمع الأسرار والحروف — جميع الحقوق محفوظة</span>
+  </footer>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   STARS BACKGROUND
+═══════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        alpha: Math.random() * 0.8 + 0.1,
+        speed: Math.random() * 0.003 + 0.001,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      const a = s.alpha * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240,210,120,${a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  initStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+  requestAnimationFrame(draw);
+})();
+
+/* ═══════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════ */
+const T = {
+  ar: {
+    dir: 'rtl', lang: 'ar',
+    title: 'مجمع الأسرار والحروف',
+    subtitle: 'أدوات الحساب والعلوم الحرفية المغربية',
+    titleClass: 'site-title-ar',
+    enter: 'دخول',
+    footer: '© مجمع الأسرار والحروف — جميع الحقوق محفوظة',
+    tools: [
+      { icon:'🔢', name:'حساب الجُمَّل المغربي', nameClass:'card-name-ar', desc:'يحوّل الحروف العربية إلى أرقام وفق نظام الأبجد المغربي الأصيل بترتيب صعفض — ويختلف كلياً عن النظام المشرقي.' },
+      { icon:'🔯', name:'مولّد الأوفاق', nameClass:'card-name-ar', desc:'ينشئ مربعات سحرية بمجاميع متساوية في جميع الاتجاهات، وفق المنهج الروحاني المغربي والتناظر الديهيدرالي.' },
+      { icon:'⚖️', name:'ميزان الحروف', nameClass:'card-name-ar', desc:'يحسب التوازن العددي بين الكلمات والأسماء والجمل بطريقة علمية دقيقة مستندة إلى الأبجد المغربي.' },
+      { icon:'📿', name:'أسماء الله الحسنى', nameClass:'card-name-ar', desc:'جدول شامل للأسماء الإلهية التسعة والتسعين مع معانيها وقيمها العددية في نظام الأبجد المغربي.' },
+      { icon:'🌟', name:'مربع الغزالي ومثلثه', nameClass:'card-name-ar', desc:'يستخرج المربع والمثلث الروحاني من اسم أو آية وفق منهج الإمام الغزالي رحمه الله.' },
+      { icon:'🧭', name:'رجال الغيب', nameClass:'card-name-ar', desc:'يكشف عن موقع رجال الغيب في الجهات الثماني وفق اليوم، مع بوصلة تفاعلية تُظهر أيام حضور كل قطب من الأقطاب الروحانيين.' },
+      { icon:'📅', name:'محوّل التقويم الهجري والميلادي', nameClass:'card-name-ar', desc:'يحوّل التواريخ بين التقويم الهجري والميلادي في الاتجاهين، ويعرض الاعتدالات والانقلابات الفلكية والمواسم الإسلامية الكبرى.' },
+      { icon:'🌙', name:'الساعات الكوكبية والمنازل القمرية', nameClass:'card-name-ar', desc:'يعرض الكوكب السائد لكل يوم وساعة وفق الترتيب الكلداني، مع المنزلة القمرية الراهنة من المنازل الثمانية والعشرين وتأثيراتها.' },
+      { icon:'📖', name:'الجامع القرآني والخاتم المغربي', nameClass:'card-name-ar', desc:'يبحث في آيات القرآن الكريم ويولّد الخاتم المغربي تلقائياً من القيمة العددية للآية وفق منهج الأوفاق المغاربي.' },
+      { icon:'♈', name:'الأبراج والتنجيم الروحاني', nameClass:'card-name-ar', desc:'يحدد برجك من تاريخ ميلادك ويعرض الكواكب الحاكمة والجوانب الفلكية من تثليث وتربيع ومقابلة، مع المنازل القمرية المرتبطة بكل برج ونسب التوافق.' },
+      { icon:'🪐', name:'الأسماء والكواكب — الخدام والتوكيل', nameClass:'card-name-ar', desc:'يدخل الاسم ويختار الباب الكوكبي فيستخرج الخدام والأرواح والتوكيل الروحاني، مع خاتم الاسم وفق العلوم الحرفية المغربية.' },
+      { icon:'✨', name:'تركيب الأسماء الحسنى', nameClass:'card-name-ar', desc:'يبحث في تركيبات أسماء الله الحسنى التسعة والتسعين عن تلك التي يساوي مجموعها الأبجدي القيمةَ المستهدفة — أداة فريدة للتأليف الروحاني.' },
+      { icon:'🔮', name:'كشف الطالع — لوح الحياة والممات', nameClass:'card-name-ar', desc:'يُدخل اسم الطالب واسم أمه ونوع السؤال فيكشف بقاعدة الأبجد المغربي والأيام الفلكية هل النتيجة في لوح الحياة أو لوح الممات.' },
+    ]
+  },
+  fr: {
+    dir: 'ltr', lang: 'fr',
+    title: 'Recueil des Secrets et des Lettres',
+    subtitle: 'Outils de calcul et sciences des lettres marocaines',
+    titleClass: 'site-title',
+    enter: 'Ouvrir',
+    footer: '© Majma\' al-Asrar wal-Huruf — Tous droits réservés',
+    tools: [
+      { icon:'🔢', name:'Calculateur Abjad Marocain', nameClass:'card-name-latin', desc:'Convertit les lettres arabes en valeurs numériques selon le système Abjad marocain authentique, distinct du système oriental.' },
+      { icon:'🔯', name:'Générateur de Carrés Magiques', nameClass:'card-name-latin', desc:'Génère des carrés magiques avec des sommes égales dans toutes les directions selon la méthode spirituelle marocaine.' },
+      { icon:'⚖️', name:'Balance des Lettres', nameClass:'card-name-latin', desc:'Calcule l\'équilibre numérique entre mots, noms et phrases avec précision grâce à l\'Abjad marocain.' },
+      { icon:'📿', name:'Les 99 Noms d\'Allah', nameClass:'card-name-latin', desc:'Tableau complet des noms divins avec leurs significations et valeurs numériques Abjad marocain.' },
+      { icon:'🌟', name:'Carré et Triangle d\'Al-Ghazali', nameClass:'card-name-latin', desc:'Extrait le carré et le triangle spirituels d\'un nom ou verset selon la méthode de l\'Imam Al-Ghazali.' },
+      { icon:'🧭', name:'Rijal al-Ghayb — Hommes de l\'Invisible', nameClass:'card-name-latin', desc:'Révèle la position des Hommes de l\'Invisible dans les huit directions selon le jour, avec une boussole interactive.' },
+      { icon:'📅', name:'Convertisseur de Calendrier Hijri', nameClass:'card-name-latin', desc:'Convertit les dates entre calendriers grégorien et hégire dans les deux sens, avec équinoxes, solstices et grandes fêtes islamiques.' },
+      { icon:'🌙', name:'Heures Planétaires & Demeures Lunaires', nameClass:'card-name-latin', desc:'Affiche la planète dominante de chaque jour et heure selon l\'ordre chaldéen, avec la demeure lunaire actuelle parmi les 28 Manazil et ses influences.' },
+      { icon:'📖', name:'Coran & Khatam Marocain', nameClass:'card-name-latin', desc:'Recherche dans les versets du Coran et génère automatiquement le Khatam marocain à partir de la valeur numérique du verset selon la méthode des Awfaq.' },
+      { icon:'♈', name:'Astrologie & Signes du Zodiaque', nameClass:'card-name-latin', desc:'Détermine votre signe zodiacal à partir de votre date de naissance et affiche les planètes dominantes, les aspects astronomiques (trigone, carré, opposition), les demeures lunaires liées et les compatibilités entre signes.' },
+      { icon:'🪐', name:'Noms & Planètes — Serviteurs & Délégation', nameClass:'card-name-latin', desc:'Entrez un nom et choisissez la porte planétaire pour extraire les serviteurs spirituels (Khuddaam), les âmes, la délégation spirituelle (Tawkil) et le Khatam du nom selon les sciences des lettres marocaines.' },
+      { icon:'✨', name:'Combinaisons des Noms d\'Allah', nameClass:'card-name-latin', desc:'Recherche parmi les 99 Noms divins les combinaisons dont la somme Abjad est égale à une valeur cible — outil unique pour la composition spirituelle.' },
+      { icon:'🔮', name:'Divination — Tableau de Vie ou de Mort', nameClass:'card-name-latin', desc:'Entrez le nom du consultant, celui de sa mère et le type de question. L\'outil calcule via l\'Abjad marocain et les valeurs des jours planétaires si le résultat est favorable (لوح الحياة) ou défavorable (لوح الممات).' },
+    ]
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    title: 'Collection of Secrets & Letters',
+    subtitle: 'Moroccan Letter Science and Calculation Tools',
+    titleClass: 'site-title',
+    enter: 'Open',
+    footer: '© Majma\' al-Asrar wal-Huruf — All rights reserved',
+    tools: [
+      { icon:'🔢', name:'Moroccan Abjad Calculator', nameClass:'card-name-latin', desc:'Converts Arabic letters to numerical values using the authentic Moroccan Abjad system — distinct from the Eastern (Mashriq) system.' },
+      { icon:'🔯', name:'Magic Squares Generator', nameClass:'card-name-latin', desc:'Creates magic squares with equal sums in all directions, following the Moroccan spiritual method and dihedral symmetry.' },
+      { icon:'⚖️', name:'Letter Balance', nameClass:'card-name-latin', desc:'Calculates the numerical balance between words, names and phrases with precision using the Moroccan Abjad system.' },
+      { icon:'📿', name:'The 99 Names of Allah', nameClass:'card-name-latin', desc:'Complete table of the 99 divine names with their meanings and Moroccan Abjad numerical values.' },
+      { icon:'🌟', name:'Al-Ghazali Square & Triangle', nameClass:'card-name-latin', desc:'Derives the spiritual square and triangle from a name or Quranic verse following Imam Al-Ghazali\'s method.' },
+      { icon:'🧭', name:'Rijal al-Ghayb — Men of the Unseen', nameClass:'card-name-latin', desc:'Reveals the position of the hidden saints across the eight compass directions by day, with an interactive compass tool.' },
+      { icon:'📅', name:'Hijri / Gregorian Calendar Converter', nameClass:'card-name-latin', desc:'Converts dates between the Hijri and Gregorian calendars in both directions, with equinoxes, solstices and major Islamic occasions.' },
+      { icon:'🌙', name:'Planetary Hours & Lunar Mansions', nameClass:'card-name-latin', desc:'Shows the ruling planet for each day and hour using the Chaldean order, with the current lunar mansion from the 28 Manazil and its influences.' },
